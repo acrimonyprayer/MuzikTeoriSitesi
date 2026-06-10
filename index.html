@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Music Academy</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="searchOverlay" id="searchOverlay" style="display:none;">
+    <div class="searchModal">
+        <input type="text" id="searchInput" placeholder="Ders veya terim ara..." autofocus>
+        <div id="searchResults"></div>
+        <p class="searchHint">ESC ile kapat</p>
+    </div>
+</div>
+
+<div class="topNavbar" id="topNavbar">
+</div>
+
+<div class="searchBar">
+    <div class="langSelector" id="langSelector">
+        <button class="langToggle" id="langToggle" onclick="toggleLangMenu()">🌐 TR</button>
+        <div class="langDropdown" id="langDropdown">
+            <button class="langOption active" data-lang="tr" onclick="setLanguage('tr')">TR — Türkçe</button>
+            <button class="langOption" data-lang="en" onclick="setLanguage('en')">EN — English</button>
+            <button class="langOption" data-lang="nl" onclick="setLanguage('nl')">NL — Nederlands</button>
+            <button class="langOption" data-lang="es" onclick="setLanguage('es')">ES — Español</button>
+        </div>
+    </div>
+    <button id="searchBtn" onclick="openSearch()">Ara...</button>
+</div>
+
+<div class="appContainer">
+    <div class="sidebarOverlay" id="sidebarOverlay" onclick="closeSidebar()"></div>
+    <div class="sidebar" id="sidebar">
+    </div>
+    <button class="hamburger" id="hamburgerBtn" onclick="toggleSidebar()">&#9776;</button>
+
+    <div class="mainContent">
+        <h1 id="lessonTitle"></h1>
+        <div id="lessonContent"></div>
+
+        <button id="detailButton" onclick="showDetailedLesson()">Anlamadim (Daha Detayli Anlat)</button>
+        <div id="detailedContent" style="display: none;"></div>
+
+        <div class="quizContainer" id="quizContainer">
+            <h3>Sinav Zamani!</h3>
+            <div id="quizQuestions"></div>
+            <p id="quizMessage"></p>
+            <button id="retryButton" style="display:none;" onclick="retryQuiz()">Tekrar Dene</button>
+        </div>
+
+        <button id="nextButton" style="display: none;" onclick="goToNextLesson()">Sonraki Ders</button>
+    </div>
+</div>
+
+<div class="tooltip" id="crossRefTooltip" style="display:none;"></div>
+
+<script src="i18n.js"></script>
+<script src="lessons-guitar.js"></script>
+<script src="lessons-bass.js"></script>
+<script src="lessons-drums.js"></script>
+<script src="lessons-piano.js"></script>
+<script src="lessons-keyboard-synth.js"></script>
+<script src="lessons-vocals.js"></script>
+<script src="lessons-rhythm.js"></script>
+<script src="lessons-song-production.js"></script>
+<script src="lessons-tone-effects.js"></script>
+<script src="lessons-recording.js"></script>
+<script src="lessons-publishing.js"></script>
+<script src="lessons-music-history.js"></script>
+<script src="lessons-ear-training.js"></script>
+<script src="lessons-songwriting.js"></script>
+<script src="script.js"></script>
+</body>
+</html>
