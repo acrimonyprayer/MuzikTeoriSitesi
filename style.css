@@ -408,6 +408,93 @@ p {
     font-weight: bold;
 }
 
+.sidebar button.sectionQuizBtn {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    border: none;
+    font-weight: bold;
+    font-size: 12px;
+    padding: 10px 10px;
+    margin-top: 4px;
+    margin-bottom: 12px;
+    border-radius: 6px;
+    transition: transform 0.15s, box-shadow 0.15s;
+}
+
+.sidebar button.sectionQuizBtn:hover {
+    transform: scale(1.02);
+    box-shadow: 0 3px 10px rgba(102, 126, 234, 0.4);
+    background: linear-gradient(135deg, #764ba2 0%, #667eea 100%);
+}
+
+.sidebar button.sectionQuizBtn.active {
+    background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+    box-shadow: 0 3px 12px rgba(245, 87, 108, 0.5);
+}
+
+.sidebar button.fullQuizBtn {
+    background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+    font-size: 13px;
+    padding: 12px 10px;
+    margin-bottom: 20px;
+}
+
+.sidebar button.fullQuizBtn:hover {
+    background: linear-gradient(135deg, #f5576c 0%, #f093fb 100%);
+    box-shadow: 0 3px 12px rgba(245, 87, 108, 0.4);
+}
+
+.sidebar .fullQuizDivider {
+    border-bottom-color: #f5576c;
+    color: #c62828;
+}
+
+.sectionQuizBtn .quizIcon {
+    margin-right: 4px;
+}
+
+.sectionQuizBtn .qCount {
+    opacity: 0.8;
+    font-weight: normal;
+    font-size: 11px;
+}
+
+.bigQuizInfo {
+    font-size: 15px;
+    color: #666;
+    margin-bottom: 10px;
+    padding: 8px 12px;
+    background: #f5f5f5;
+    border-radius: 6px;
+    border-left: 4px solid #667eea;
+}
+
+.bigQuizQuestion .questionSource {
+    font-size: 11px;
+    color: #888;
+    background: #f0f0f0;
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 10px;
+    margin-bottom: 6px;
+}
+
+#backToLessonsBtn {
+    background-color: #666;
+    color: white;
+    border: none;
+    padding: 12px 24px;
+    cursor: pointer;
+    margin-top: 20px;
+    border-radius: 6px;
+    font-size: 14px;
+    display: none;
+}
+
+#backToLessonsBtn:hover {
+    background-color: #555;
+}
+
 .sidebar .progressBar {
     height: 4px;
     background: #ccc;
@@ -521,5 +608,424 @@ p {
     p {
         font-size: 15px;
         line-height: 1.7;
+    }
+}
+
+/* ====== SONG ANALYSIS ====== */
+
+.songAnalysisNavBtn {
+    background: linear-gradient(135deg, #ff6b6b, #ee5a24) !important;
+    color: white !important;
+    font-weight: bold !important;
+    border-radius: 20px !important;
+    padding: 8px 16px !important;
+    margin-left: 8px;
+}
+.songAnalysisNavBtn.active {
+    background: linear-gradient(135deg, #ee5a24, #ff6b6b) !important;
+    box-shadow: 0 2px 12px rgba(238, 90, 36, 0.5) !important;
+}
+
+.songGrid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 16px;
+    margin: 16px 0;
+}
+
+.songCard {
+    background: #fff;
+    border: 1px solid #e0e0e0;
+    border-radius: 12px;
+    padding: 16px;
+    cursor: pointer;
+    transition: transform 0.15s, box-shadow 0.15s;
+}
+.songCard:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 6px 20px rgba(0,0,0,0.12);
+}
+
+.songCardHeader {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+}
+
+.songCardDifficulty {
+    font-size: 11px;
+    padding: 2px 8px;
+    border-radius: 10px;
+    color: white;
+    font-weight: bold;
+}
+.songCardDifficulty.beginner, .songMetaDifficulty.beginner { background: #4CAF50; }
+.songCardDifficulty.intermediate, .songMetaDifficulty.intermediate { background: #FF9800; }
+.songCardDifficulty.professional, .songMetaDifficulty.professional { background: #f44336; }
+
+.songCardGenre {
+    font-size: 11px;
+    color: #888;
+    background: #f0f0f0;
+    padding: 2px 8px;
+    border-radius: 10px;
+}
+
+.songCardTitle {
+    margin: 4px 0;
+    font-size: 17px;
+    color: #222;
+}
+
+.songCardArtist {
+    margin: 2px 0 8px;
+    font-size: 13px;
+    color: #666;
+}
+
+.songCardInstruments {
+    font-size: 18px;
+    margin: 6px 0;
+    letter-spacing: 4px;
+}
+.songCardInst {
+    cursor: default;
+}
+
+.songCardMeta {
+    font-size: 11px;
+    color: #999;
+    margin-top: 6px;
+}
+
+/* Song Detail View */
+.songMeta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 16px;
+}
+
+.songMetaDifficulty {
+    font-size: 12px;
+    padding: 4px 12px;
+    border-radius: 12px;
+    color: white;
+    font-weight: bold;
+}
+
+.songMetaItem {
+    font-size: 12px;
+    padding: 4px 12px;
+    border-radius: 12px;
+    background: #f0f0f0;
+    color: #555;
+}
+
+.songChords {
+    background: #f8f5ff;
+    border-left: 4px solid #7c4dff;
+    padding: 12px 16px;
+    border-radius: 6px;
+    margin-bottom: 20px;
+    font-size: 14px;
+    font-family: 'Courier New', monospace;
+}
+
+/* Instrument Tabs */
+.songInstrumentTabs {
+    display: flex;
+    gap: 6px;
+    margin-bottom: 0;
+    flex-wrap: wrap;
+    border-bottom: 2px solid #e0e0e0;
+    padding-bottom: 0;
+}
+
+.songInstTab {
+    padding: 10px 18px;
+    border: none;
+    background: #f0f0f0;
+    cursor: pointer;
+    border-radius: 8px 8px 0 0;
+    font-size: 14px;
+    font-weight: bold;
+    transition: background 0.2s;
+    color: #555;
+}
+.songInstTab:hover {
+    background: #e0e0e0;
+}
+.songInstTab.active {
+    background: #333;
+    color: white;
+}
+
+.songInstContent {
+    display: none;
+    padding: 16px 0;
+}
+.songInstContent.active {
+    display: block;
+}
+
+.songInstInfo {
+    font-size: 13px;
+    color: #777;
+    background: #f8f8f8;
+    padding: 8px 12px;
+    border-radius: 6px;
+    margin-bottom: 12px;
+    border-left: 3px solid #999;
+}
+
+.songTabSection {
+    margin-bottom: 20px;
+}
+.songTabSection h4 {
+    margin: 0 0 8px;
+    color: #333;
+    font-size: 15px;
+}
+
+.songTabPre {
+    background: #1e1e1e;
+    color: #d4d4d4;
+    padding: 16px;
+    border-radius: 8px;
+    overflow-x: auto;
+    font-size: 13px;
+    line-height: 1.5;
+    font-family: 'Courier New', Consolas, monospace;
+    white-space: pre;
+    margin: 0;
+}
+
+/* Related Lessons */
+.songRelatedLessons {
+    margin-top: 30px;
+    border-top: 2px solid #e0e0e0;
+    padding-top: 16px;
+}
+.songRelatedLessons h3 {
+    margin: 0 0 12px;
+    color: #333;
+}
+
+.songRelatedItem {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 14px;
+    background: #f8f8f8;
+    border-radius: 8px;
+    margin-bottom: 8px;
+    cursor: pointer;
+    transition: background 0.15s;
+    border: 1px solid #eee;
+}
+.songRelatedItem:hover {
+    background: #e8f5e9;
+    border-color: #4CAF50;
+}
+
+.songRelatedCourse {
+    font-size: 11px;
+    background: #667eea;
+    color: white;
+    padding: 2px 8px;
+    border-radius: 10px;
+    font-weight: bold;
+}
+
+.songRelatedTitle {
+    font-size: 13px;
+    color: #333;
+    flex: 1;
+    min-width: 150px;
+}
+
+.songRelatedNote {
+    font-size: 12px;
+    color: #888;
+    font-style: italic;
+}
+
+.songRelatedGo {
+    font-size: 12px;
+    color: #4CAF50;
+    font-weight: bold;
+    white-space: nowrap;
+}
+
+/* Request Form */
+.songRequestBanner {
+    margin-top: 24px;
+    padding: 18px;
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    color: white;
+    border-radius: 12px;
+    text-align: center;
+    cursor: pointer;
+    font-size: 16px;
+    font-weight: bold;
+    transition: transform 0.15s, box-shadow 0.15s;
+}
+.songRequestBanner:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
+}
+.songRequestIcon {
+    font-size: 20px;
+}
+
+.songRequestForm {
+    max-width: 500px;
+    margin: 20px 0;
+}
+
+.songReqField {
+    margin-bottom: 14px;
+}
+.songReqField label {
+    display: block;
+    font-weight: bold;
+    margin-bottom: 4px;
+    font-size: 13px;
+    color: #555;
+}
+.songReqField input, .songReqField textarea {
+    width: 100%;
+    padding: 10px 12px;
+    border: 2px solid #e0e0e0;
+    border-radius: 8px;
+    font-size: 14px;
+    box-sizing: border-box;
+    transition: border-color 0.2s;
+}
+.songReqField input:focus, .songReqField textarea:focus {
+    border-color: #667eea;
+    outline: none;
+}
+
+.songReqSubmitBtn {
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    color: white;
+    border: none;
+    padding: 12px 32px;
+    border-radius: 8px;
+    font-size: 15px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: transform 0.15s;
+}
+.songReqSubmitBtn:hover {
+    transform: translateY(-2px);
+}
+
+.songReqMessage {
+    margin-top: 10px;
+    font-weight: bold;
+}
+
+.songPendingRequests {
+    margin-top: 30px;
+    border-top: 2px solid #e0e0e0;
+    padding-top: 16px;
+}
+.songPendingItem {
+    padding: 10px 14px;
+    background: #fff8e1;
+    border-left: 4px solid #FF9800;
+    border-radius: 6px;
+    margin-bottom: 8px;
+    font-size: 14px;
+}
+
+/* Sidebar Song Styles */
+.songFilters {
+    padding: 8px 10px;
+}
+.songFilters label {
+    display: block;
+    font-size: 11px;
+    color: #888;
+    margin-top: 6px;
+    margin-bottom: 2px;
+}
+.songFilters select {
+    width: 100%;
+    padding: 6px 8px;
+    border-radius: 6px;
+    border: 1px solid #ccc;
+    font-size: 12px;
+    background: white;
+}
+
+.songSidebarIcons {
+    font-size: 12px;
+    letter-spacing: 1px;
+}
+.songSidebarArtist {
+    font-size: 11px;
+    color: #999;
+}
+
+.songRequestSidebarBtn {
+    background: linear-gradient(135deg, #667eea, #764ba2) !important;
+    color: white !important;
+    font-weight: bold !important;
+    font-size: 12px !important;
+    margin-top: 8px;
+    border-radius: 6px !important;
+}
+
+.songSidebarEmpty {
+    padding: 12px;
+    color: #999;
+    font-size: 13px;
+    text-align: center;
+}
+
+.sidebarSectionTitle {
+    font-weight: bold;
+    font-size: 14px;
+    padding: 10px 12px;
+    color: #333;
+    border-bottom: 2px solid #667eea;
+    margin-bottom: 4px;
+}
+
+.noSongsMsg {
+    text-align: center;
+    color: #999;
+    font-size: 15px;
+    padding: 40px 0;
+}
+
+@media (max-width: 768px) {
+    .songGrid {
+        grid-template-columns: 1fr;
+    }
+    .songMeta {
+        flex-direction: column;
+        gap: 6px;
+    }
+    .songInstrumentTabs {
+        gap: 4px;
+    }
+    .songInstTab {
+        padding: 8px 12px;
+        font-size: 12px;
+    }
+    .songTabPre {
+        font-size: 11px;
+        padding: 10px;
+    }
+    .songRelatedItem {
+        flex-direction: column;
+        align-items: flex-start;
     }
 }

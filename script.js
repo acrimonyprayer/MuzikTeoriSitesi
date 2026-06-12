@@ -1674,6 +1674,12 @@ var currentLessonId = 1;
 var userAnswers = {};
 var _translationsLoaded = false;
 var _TRANSLATION_PARTS = 8;
+var bigQuizMode = false;
+var bigQuizQuestions = [];
+var songAnalysisMode = false;
+var currentSongId = null;
+var songFilterInstrument = "all";
+var songFilterDifficulty = "all";
 
 function updateStaticUI() {
     document.title = t("siteTitle");
@@ -1827,14 +1833,22 @@ function renderNavbar() {
             btn.onclick = function() { loadCourse(k); };
         })(key);
 
-        if (key === currentCourseKey) {
+        if (!songAnalysisMode && key === currentCourseKey) {
             btn.className = "active";
         }
         navbar.appendChild(btn);
     }
+
+    var songBtn = document.createElement("button");
+    songBtn.innerText = t("songAnalysis");
+    songBtn.className = "songAnalysisNavBtn" + (songAnalysisMode ? " active" : "");
+    songBtn.onclick = function() { enterSongAnalysis(); };
+    navbar.appendChild(songBtn);
 }
 
 function loadCourse(courseKey) {
+    songAnalysisMode = false;
+    currentSongId = null;
     currentCourseKey = courseKey;
     currentLessonId = 1;
     renderNavbar();
@@ -1864,42 +1878,72 @@ function renderSidebar() {
     progressText.textContent = completedCount + " / " + total;
     sidebar.appendChild(progressText);
 
-    for (var i = 0; i < lessons.length; i++) {
-        if (i === 0) {
-            var d1 = document.createElement("div");
-            d1.className = "levelDivider";
-            d1.innerHTML = t("beginner") + ' <span class="levelBadge beginner">' + t("beginner") + '</span>';
-            sidebar.appendChild(d1);
-        } else if (i === beginnerEnd) {
-            var d2 = document.createElement("div");
-            d2.className = "levelDivider";
-            d2.innerHTML = t("intermediate") + ' <span class="levelBadge intermediate">' + t("intermediate") + '</span>';
-            sidebar.appendChild(d2);
-        } else if (i === intermediateEnd) {
-            var d3 = document.createElement("div");
-            d3.className = "levelDivider";
-            d3.innerHTML = t("professional") + ' <span class="levelBadge professional">' + t("professional") + '</span>';
-            sidebar.appendChild(d3);
+    var sections = [
+        { start: 0, end: beginnerEnd, label: t("beginner"), badgeClass: "beginner" },
+        { start: beginnerEnd, end: intermediateEnd, label: t("intermediate"), badgeClass: "intermediate" },
+        { start: intermediateEnd, end: total, label: t("professional"), badgeClass: "professional" }
+    ];
+
+    for (var s = 0; s < sections.length; s++) {
+        var sec = sections[s];
+        if (sec.start >= total) continue;
+
+        var divider = document.createElement("div");
+        divider.className = "levelDivider";
+        divider.innerHTML = sec.label + ' <span class="levelBadge ' + sec.badgeClass + '">' + sec.label + '</span>';
+        sidebar.appendChild(divider);
+
+        for (var i = sec.start; i < sec.end && i < total; i++) {
+            var lesson = lessons[i];
+            var translated = getTranslatedLesson(currentCourseKey, lesson.id);
+            var btn = document.createElement("button");
+            var titleText = translated ? translated.title : lesson.title;
+            if (isLessonCompleted(currentCourseKey, lesson.id)) {
+                btn.innerHTML = '<span class="checkmark">&#10003;</span>' + titleText;
+            } else {
+                btn.innerText = titleText;
+            }
+
+            (function(id) {
+                btn.onclick = function() { loadLesson(id); closeSidebar(); };
+            })(lesson.id);
+
+            if (!bigQuizMode && lesson.id === currentLessonId) {
+                btn.className = "active";
+            }
+            sidebar.appendChild(btn);
         }
 
-        var lesson = lessons[i];
-        var translated = getTranslatedLesson(currentCourseKey, lesson.id);
-        var btn = document.createElement("button");
-        var titleText = translated ? translated.title : lesson.title;
-        if (isLessonCompleted(currentCourseKey, lesson.id)) {
-            btn.innerHTML = '<span class="checkmark">&#10003;</span>' + titleText;
-        } else {
-            btn.innerText = titleText;
+        var qCount = countSectionQuestions(currentCourseKey, sec.start, sec.end);
+        if (qCount > 0) {
+            var quizBtn = document.createElement("button");
+            quizBtn.className = "sectionQuizBtn";
+            if (bigQuizMode && bigQuizSectionLabel === sec.label) {
+                quizBtn.classList.add("active");
+            }
+            quizBtn.innerHTML = '<span class="quizIcon">&#9997;</span> ' + t("sectionQuiz") + ": " + sec.label + ' <span class="qCount">(' + qCount + t("questionCount") + ')</span>';
+            (function(start, end, label) {
+                quizBtn.onclick = function() { loadSectionQuiz(start, end, label); closeSidebar(); };
+            })(sec.start, sec.end, sec.label);
+            sidebar.appendChild(quizBtn);
         }
+    }
 
-        (function(id) {
-            btn.onclick = function() { loadLesson(id); closeSidebar(); };
-        })(lesson.id);
+    var totalQCount = countSectionQuestions(currentCourseKey, 0, total);
+    if (totalQCount > 0) {
+        var fullDivider = document.createElement("div");
+        fullDivider.className = "levelDivider fullQuizDivider";
+        fullDivider.innerHTML = t("fullQuiz");
+        sidebar.appendChild(fullDivider);
 
-        if (lesson.id === currentLessonId) {
-            btn.className = "active";
+        var fullQuizBtn = document.createElement("button");
+        fullQuizBtn.className = "sectionQuizBtn fullQuizBtn";
+        if (bigQuizMode && bigQuizSectionLabel === "__full__") {
+            fullQuizBtn.classList.add("active");
         }
-        sidebar.appendChild(btn);
+        fullQuizBtn.innerHTML = '<span class="quizIcon">&#127942;</span> ' + t("fullQuiz") + ' <span class="qCount">(' + totalQCount + t("questionCount") + ')</span>';
+        fullQuizBtn.onclick = function() { loadFullQuiz(); closeSidebar(); };
+        sidebar.appendChild(fullQuizBtn);
     }
 }
 
@@ -1927,6 +1971,13 @@ function getCurrentDisplayLesson() {
 }
 
 function loadLesson(id) {
+    bigQuizMode = false;
+    bigQuizQuestions = [];
+    bigQuizSectionLabel = "";
+    var backBtn = document.getElementById("backToLessonsBtn");
+    if (backBtn) backBtn.style.display = "none";
+    document.getElementById("detailButton").style.display = "";
+
     currentLessonId = id;
     var displayLesson = getCurrentDisplayLesson();
     if (!displayLesson) return;
@@ -1939,10 +1990,11 @@ function loadLesson(id) {
     document.getElementById("retryButton").style.display = "none";
     document.getElementById("quizMessage").innerText = "";
 
+    document.getElementById("quizContainer").style.display = "";
     applyCrossRefs();
     renderSidebar();
     renderQuiz(displayLesson);
-    window.scrollTo(0, 0);
+    document.querySelector(".mainContent").scrollTop = 0;
 }
 
 function showDetailedLesson() {
@@ -1963,16 +2015,17 @@ function renderQuiz(lesson) {
         qText.innerText = (i + 1) + ". " + qObj.q;
         block.appendChild(qText);
 
-        for (var j = 0; j < qObj.options.length; j++) {
+        var shuffledOpts = shuffleArray(qObj.options);
+        for (var j = 0; j < shuffledOpts.length; j++) {
             var optBtn = document.createElement("button");
             optBtn.className = "quizOption";
-            optBtn.innerText = qObj.options[j];
+            optBtn.innerText = shuffledOpts[j];
 
             (function(index, selectedOpt, correctOpt, explanation, btn, parent) {
                 btn.onclick = function() {
                     handleAnswer(index, selectedOpt, correctOpt, explanation, btn, parent);
                 };
-            })(i, qObj.options[j], qObj.a, qObj.e || "", optBtn, block);
+            })(i, shuffledOpts[j], qObj.a, qObj.e || "", optBtn, block);
 
             block.appendChild(optBtn);
         }
@@ -2004,9 +2057,15 @@ function handleAnswer(qIndex, selectedOpt, correctOpt, explanation, btn, parentB
     checkAllAnswers();
 
     var allBlocks = document.querySelectorAll(".questionBlock");
-    var nextBlock = allBlocks[qIndex + 1];
-    if (nextBlock) {
-        setTimeout(function() { nextBlock.scrollIntoView({ behavior: "smooth", block: "center" }); }, 300);
+    var nextUnanswered = null;
+    for (var nb = 0; nb < allBlocks.length; nb++) {
+        if (userAnswers[nb] === undefined) {
+            nextUnanswered = allBlocks[nb];
+            break;
+        }
+    }
+    if (nextUnanswered) {
+        setTimeout(function() { nextUnanswered.scrollIntoView({ behavior: "smooth", block: "center" }); }, 300);
     } else {
         setTimeout(function() { document.getElementById("quizMessage").scrollIntoView({ behavior: "smooth", block: "center" }); }, 300);
     }
@@ -2053,6 +2112,12 @@ function goToNextLesson() {
 }
 
 function retryQuiz() {
+    if (bigQuizMode) {
+        renderBigQuiz(bigQuizQuestions);
+        document.getElementById("quizMessage").innerText = "";
+        document.getElementById("retryButton").style.display = "none";
+        return;
+    }
     var displayLesson = getCurrentDisplayLesson();
     if (displayLesson) {
         renderQuiz(displayLesson);
@@ -2061,6 +2126,585 @@ function retryQuiz() {
         document.getElementById("nextButton").style.display = "none";
     }
 }
+
+function shuffleArray(arr) {
+    var a = arr.slice();
+    for (var i = a.length - 1; i > 0; i--) {
+        var j = Math.floor(Math.random() * (i + 1));
+        var temp = a[i];
+        a[i] = a[j];
+        a[j] = temp;
+    }
+    return a;
+}
+
+function countSectionQuestions(courseKey, startIdx, endIdx) {
+    var lessons = allCourses[courseKey].lessons;
+    var count = 0;
+    for (var i = startIdx; i < endIdx && i < lessons.length; i++) {
+        var lesson = lessons[i];
+        var translated = getTranslatedLesson(courseKey, lesson.id);
+        var qs = translated ? (translated.questions || lesson.questions) : lesson.questions;
+        count += qs.length;
+    }
+    return count;
+}
+
+function collectQuestions(courseKey, startIdx, endIdx) {
+    var lessons = allCourses[courseKey].lessons;
+    var questions = [];
+    for (var i = startIdx; i < endIdx && i < lessons.length; i++) {
+        var lesson = lessons[i];
+        var translated = getTranslatedLesson(courseKey, lesson.id);
+        var displayTitle = translated ? translated.title : lesson.title;
+        var qs = translated ? (translated.questions || lesson.questions) : lesson.questions;
+        for (var j = 0; j < qs.length; j++) {
+            questions.push({
+                q: qs[j].q,
+                options: qs[j].options,
+                a: qs[j].a,
+                e: qs[j].e,
+                sourceLesson: displayTitle
+            });
+        }
+    }
+    return shuffleArray(questions);
+}
+
+var bigQuizSectionLabel = "";
+
+function loadSectionQuiz(startIdx, endIdx, sectionLabel) {
+    bigQuizMode = true;
+    bigQuizSectionLabel = sectionLabel;
+    bigQuizQuestions = collectQuestions(currentCourseKey, startIdx, endIdx);
+    showBigQuiz(t("sectionQuiz") + ": " + sectionLabel, bigQuizQuestions);
+}
+
+function loadFullQuiz() {
+    bigQuizMode = true;
+    bigQuizSectionLabel = "__full__";
+    var lessons = allCourses[currentCourseKey].lessons;
+    bigQuizQuestions = collectQuestions(currentCourseKey, 0, lessons.length);
+    showBigQuiz(t("fullQuiz") + ": " + getCourseName(currentCourseKey), bigQuizQuestions);
+}
+
+function showBigQuiz(title, questions) {
+    document.getElementById("lessonTitle").innerText = title;
+    document.getElementById("lessonContent").innerHTML =
+        '<p class="bigQuizInfo">' + questions.length + t("questionCount") + '</p>';
+    document.getElementById("detailButton").style.display = "none";
+    document.getElementById("detailedContent").style.display = "none";
+    document.getElementById("nextButton").style.display = "none";
+    document.getElementById("retryButton").style.display = "none";
+    document.getElementById("quizMessage").innerText = "";
+
+    var backBtn = document.getElementById("backToLessonsBtn");
+    if (!backBtn) {
+        backBtn = document.createElement("button");
+        backBtn.id = "backToLessonsBtn";
+        backBtn.onclick = function() { exitBigQuiz(); };
+        document.querySelector(".mainContent").appendChild(backBtn);
+    }
+    backBtn.textContent = t("backToLessons");
+    backBtn.style.display = "block";
+
+    renderBigQuiz(questions);
+    renderSidebar();
+    document.querySelector(".mainContent").scrollTop = 0;
+}
+
+function renderBigQuiz(questions) {
+    var container = document.getElementById("quizQuestions");
+    container.innerHTML = "";
+    userAnswers = {};
+
+    for (var i = 0; i < questions.length; i++) {
+        var qObj = questions[i];
+        var block = document.createElement("div");
+        block.className = "questionBlock bigQuizQuestion";
+
+        var sourceTag = document.createElement("div");
+        sourceTag.className = "questionSource";
+        sourceTag.textContent = t("fromLesson") + ": " + qObj.sourceLesson;
+        block.appendChild(sourceTag);
+
+        var qText = document.createElement("h4");
+        qText.innerText = (i + 1) + ". " + qObj.q;
+        block.appendChild(qText);
+
+        var shuffledOptions = shuffleArray(qObj.options);
+        for (var j = 0; j < shuffledOptions.length; j++) {
+            var optBtn = document.createElement("button");
+            optBtn.className = "quizOption";
+            optBtn.innerText = shuffledOptions[j];
+
+            (function(index, selectedOpt, correctOpt, explanation, btn, parent) {
+                btn.onclick = function() {
+                    handleBigQuizAnswer(index, selectedOpt, correctOpt, explanation, btn, parent);
+                };
+            })(i, shuffledOptions[j], qObj.a, qObj.e || "", optBtn, block);
+
+            block.appendChild(optBtn);
+        }
+        container.appendChild(block);
+    }
+}
+
+function handleBigQuizAnswer(qIndex, selectedOpt, correctOpt, explanation, btn, parentBlock) {
+    var buttons = parentBlock.getElementsByClassName("quizOption");
+    for (var i = 0; i < buttons.length; i++) {
+        buttons[i].disabled = true;
+        if (buttons[i].innerText === correctOpt) {
+            buttons[i].style.backgroundColor = "#4CAF50";
+            buttons[i].style.color = "white";
+        } else if (buttons[i] === btn && selectedOpt !== correctOpt) {
+            buttons[i].style.backgroundColor = "#f44336";
+            buttons[i].style.color = "white";
+        }
+    }
+
+    if (selectedOpt !== correctOpt && explanation) {
+        var expDiv = document.createElement("div");
+        expDiv.className = "quizExplanation";
+        expDiv.innerHTML = "<b>" + correctOpt + "</b><br>" + explanation;
+        parentBlock.appendChild(expDiv);
+    }
+
+    userAnswers[qIndex] = (selectedOpt === correctOpt);
+    checkBigQuizAnswers();
+
+    var allBlocks = document.querySelectorAll(".questionBlock");
+    var nextUnanswered = null;
+    for (var nb = 0; nb < allBlocks.length; nb++) {
+        if (userAnswers[nb] === undefined) {
+            nextUnanswered = allBlocks[nb];
+            break;
+        }
+    }
+    if (nextUnanswered) {
+        setTimeout(function() { nextUnanswered.scrollIntoView({ behavior: "smooth", block: "center" }); }, 300);
+    } else {
+        setTimeout(function() { document.getElementById("quizMessage").scrollIntoView({ behavior: "smooth", block: "center" }); }, 300);
+    }
+}
+
+function checkBigQuizAnswers() {
+    var total = bigQuizQuestions.length;
+    var keys = Object.keys(userAnswers);
+    if (keys.length < total) return;
+
+    var correctCount = 0;
+    for (var k = 0; k < keys.length; k++) {
+        if (userAnswers[keys[k]] === true) correctCount++;
+    }
+
+    var msg = document.getElementById("quizMessage");
+    if (correctCount === total) {
+        msg.innerText = t("bigQuizPerfect");
+        msg.style.color = "green";
+        document.getElementById("retryButton").style.display = "none";
+    } else {
+        msg.innerText = t("bigQuizComplete") + " " + correctCount + "/" + total + t("bigQuizScore");
+        msg.style.color = correctCount >= total * 0.7 ? "orange" : "red";
+        document.getElementById("retryButton").style.display = "block";
+    }
+}
+
+function exitBigQuiz() {
+    bigQuizMode = false;
+    bigQuizQuestions = [];
+    bigQuizSectionLabel = "";
+    var backBtn = document.getElementById("backToLessonsBtn");
+    if (backBtn) backBtn.style.display = "none";
+    document.getElementById("detailButton").style.display = "";
+    loadLesson(currentLessonId);
+}
+
+// ====== SONG ANALYSIS ======
+
+var INSTRUMENT_NAMES = {
+    tr: { guitar: "Gitar", bass: "Bas Gitar", drums: "Bateri", piano: "Piyano", vocals: "Vokal" },
+    en: { guitar: "Guitar", bass: "Bass Guitar", drums: "Drums", piano: "Piano", vocals: "Vocals" }
+};
+var GENRE_NAMES = {
+    tr: { rock: "Rock", pop: "Pop", metal: "Metal", "funk-rock": "Funk Rock", "pop-rock": "Pop Rock", "folk-rock": "Folk Rock", grunge: "Grunge", "progressive-rock": "Prog Rock", "classic-rock": "Klasik Rock" },
+    en: { rock: "Rock", pop: "Pop", metal: "Metal", "funk-rock": "Funk Rock", "pop-rock": "Pop Rock", "folk-rock": "Folk Rock", grunge: "Grunge", "progressive-rock": "Prog Rock", "classic-rock": "Classic Rock" }
+};
+var DIFFICULTY_NAMES = {
+    tr: { beginner: "Baslangic", intermediate: "Orta Seviye", professional: "Profesyonel" },
+    en: { beginner: "Beginner", intermediate: "Intermediate", professional: "Professional" }
+};
+
+function getInstrumentName(key) {
+    var map = INSTRUMENT_NAMES[currentLang] || INSTRUMENT_NAMES.tr;
+    return map[key] || key;
+}
+function getGenreName(key) {
+    var map = GENRE_NAMES[currentLang] || GENRE_NAMES.tr;
+    return map[key] || key;
+}
+function getDifficultyName(key) {
+    var map = DIFFICULTY_NAMES[currentLang] || DIFFICULTY_NAMES.tr;
+    return map[key] || key;
+}
+
+function getInstrumentIcon(key) {
+    var icons = { guitar: "🎸", bass: "🎸", drums: "🥁", piano: "🎹", vocals: "🎤" };
+    return icons[key] || "🎵";
+}
+
+function enterSongAnalysis() {
+    songAnalysisMode = true;
+    currentSongId = null;
+    bigQuizMode = false;
+    renderNavbar();
+    renderSongSidebar();
+    renderSongList();
+    document.querySelector(".mainContent").scrollTop = 0;
+}
+
+function getFilteredSongs() {
+    var songs = SONG_DATABASE;
+    if (songFilterDifficulty !== "all") {
+        songs = songs.filter(function(s) { return s.difficulty === songFilterDifficulty; });
+    }
+    if (songFilterInstrument !== "all") {
+        songs = songs.filter(function(s) { return s.instruments && s.instruments[songFilterInstrument]; });
+    }
+    return songs;
+}
+
+function renderSongSidebar() {
+    var sidebar = document.getElementById("sidebar");
+    sidebar.innerHTML = "";
+
+    var title = document.createElement("div");
+    title.className = "sidebarSectionTitle";
+    title.textContent = t("songAnalysis");
+    sidebar.appendChild(title);
+
+    var filterDiv = document.createElement("div");
+    filterDiv.className = "songFilters";
+
+    var instLabel = document.createElement("label");
+    instLabel.textContent = t("filterInstrument");
+    filterDiv.appendChild(instLabel);
+    var instSelect = document.createElement("select");
+    instSelect.innerHTML = '<option value="all">' + t("allInstruments") + '</option>';
+    var instKeys = ["guitar", "bass", "drums", "piano", "vocals"];
+    for (var i = 0; i < instKeys.length; i++) {
+        var opt = document.createElement("option");
+        opt.value = instKeys[i];
+        opt.textContent = getInstrumentName(instKeys[i]);
+        if (songFilterInstrument === instKeys[i]) opt.selected = true;
+        instSelect.appendChild(opt);
+    }
+    instSelect.onchange = function() { songFilterInstrument = this.value; renderSongSidebar(); renderSongList(); };
+    filterDiv.appendChild(instSelect);
+
+    var diffLabel = document.createElement("label");
+    diffLabel.textContent = t("filterDifficulty");
+    filterDiv.appendChild(diffLabel);
+    var diffSelect = document.createElement("select");
+    diffSelect.innerHTML = '<option value="all">' + t("allDifficulties") + '</option>';
+    var diffKeys = ["beginner", "intermediate", "professional"];
+    for (var d = 0; d < diffKeys.length; d++) {
+        var dopt = document.createElement("option");
+        dopt.value = diffKeys[d];
+        dopt.textContent = getDifficultyName(diffKeys[d]);
+        if (songFilterDifficulty === diffKeys[d]) dopt.selected = true;
+        diffSelect.appendChild(dopt);
+    }
+    diffSelect.onchange = function() { songFilterDifficulty = this.value; renderSongSidebar(); renderSongList(); };
+    filterDiv.appendChild(diffSelect);
+    sidebar.appendChild(filterDiv);
+
+    var songs = getFilteredSongs();
+    for (var s = 0; s < songs.length; s++) {
+        var song = songs[s];
+        var btn = document.createElement("button");
+        var instIcons = "";
+        if (song.instruments) {
+            var ikeys = Object.keys(song.instruments);
+            for (var ik = 0; ik < ikeys.length; ik++) {
+                instIcons += getInstrumentIcon(ikeys[ik]);
+            }
+        }
+        btn.innerHTML = '<span class="songSidebarIcons">' + instIcons + '</span> ' + song.title + ' <span class="songSidebarArtist">- ' + song.artist + '</span>';
+        if (currentSongId === song.id) btn.className = "active";
+        (function(id) {
+            btn.onclick = function() { loadSong(id); closeSidebar(); };
+        })(song.id);
+        sidebar.appendChild(btn);
+    }
+
+    var reqBtn = document.createElement("button");
+    reqBtn.className = "songRequestSidebarBtn";
+    reqBtn.innerHTML = '&#9998; ' + t("songRequest");
+    reqBtn.onclick = function() { showSongRequestForm(); closeSidebar(); };
+    sidebar.appendChild(reqBtn);
+
+    if (songs.length === 0) {
+        var empty = document.createElement("p");
+        empty.className = "songSidebarEmpty";
+        empty.textContent = t("noSongsFound");
+        sidebar.appendChild(empty);
+    }
+}
+
+function renderSongList() {
+    var titleEl = document.getElementById("lessonTitle");
+    var contentEl = document.getElementById("lessonContent");
+    var detailBtn = document.getElementById("detailButton");
+    var detailContent = document.getElementById("detailedContent");
+    var quizContainer = document.getElementById("quizContainer");
+    var nextBtn = document.getElementById("nextButton");
+    var retryBtn = document.getElementById("retryButton");
+    var quizMsg = document.getElementById("quizMessage");
+    var backBtn = document.getElementById("backToLessonsBtn");
+
+    titleEl.innerText = t("songAnalysis");
+    detailBtn.style.display = "none";
+    detailContent.style.display = "none";
+    quizContainer.style.display = "none";
+    nextBtn.style.display = "none";
+    retryBtn.style.display = "none";
+    quizMsg.innerText = "";
+    if (backBtn) backBtn.style.display = "none";
+
+    var songs = getFilteredSongs();
+    var html = '<div class="songGrid">';
+    for (var i = 0; i < songs.length; i++) {
+        var song = songs[i];
+        var instIcons = "";
+        if (song.instruments) {
+            var ikeys = Object.keys(song.instruments);
+            for (var ik = 0; ik < ikeys.length; ik++) {
+                instIcons += '<span class="songCardInst" title="' + getInstrumentName(ikeys[ik]) + '">' + getInstrumentIcon(ikeys[ik]) + '</span>';
+            }
+        }
+        html += '<div class="songCard" onclick="loadSong(' + song.id + ')">';
+        html += '<div class="songCardHeader">';
+        html += '<span class="songCardDifficulty ' + song.difficulty + '">' + getDifficultyName(song.difficulty) + '</span>';
+        html += '<span class="songCardGenre">' + getGenreName(song.genre) + '</span>';
+        html += '</div>';
+        html += '<h3 class="songCardTitle">' + song.title + '</h3>';
+        html += '<p class="songCardArtist">' + song.artist + ' (' + song.year + ')</p>';
+        html += '<div class="songCardInstruments">' + instIcons + '</div>';
+        html += '<div class="songCardMeta">' + song.tempo + ' | ' + song.timeSignature + ' | ' + song.key + '</div>';
+        html += '</div>';
+    }
+    html += '</div>';
+
+    if (songs.length === 0) {
+        html = '<p class="noSongsMsg">' + t("noSongsFound") + '</p>';
+    }
+
+    html += '<div class="songRequestBanner" onclick="showSongRequestForm()">';
+    html += '<span class="songRequestIcon">&#9998;</span> ';
+    html += '<span>' + t("songRequest") + '</span>';
+    html += '</div>';
+
+    contentEl.innerHTML = html;
+}
+
+function loadSong(id) {
+    currentSongId = id;
+    songAnalysisMode = true;
+    var song = null;
+    for (var i = 0; i < SONG_DATABASE.length; i++) {
+        if (SONG_DATABASE[i].id === id) { song = SONG_DATABASE[i]; break; }
+    }
+    if (!song) return;
+
+    renderNavbar();
+    renderSongSidebar();
+
+    var titleEl = document.getElementById("lessonTitle");
+    var contentEl = document.getElementById("lessonContent");
+    var detailBtn = document.getElementById("detailButton");
+    var detailContent = document.getElementById("detailedContent");
+    var quizContainer = document.getElementById("quizContainer");
+    var nextBtn = document.getElementById("nextButton");
+    var retryBtn = document.getElementById("retryButton");
+    var quizMsg = document.getElementById("quizMessage");
+    var backBtn = document.getElementById("backToLessonsBtn");
+
+    titleEl.innerText = song.title + " - " + song.artist;
+    detailBtn.style.display = "none";
+    detailContent.style.display = "none";
+    quizContainer.style.display = "none";
+    nextBtn.style.display = "none";
+    retryBtn.style.display = "none";
+    quizMsg.innerText = "";
+    if (backBtn) backBtn.style.display = "none";
+
+    var html = '';
+
+    html += '<div class="songMeta">';
+    html += '<span class="songMetaDifficulty ' + song.difficulty + '">' + t("difficulty") + ': ' + getDifficultyName(song.difficulty) + '</span>';
+    html += '<span class="songMetaItem">' + t("songGenre") + ': ' + getGenreName(song.genre) + '</span>';
+    html += '<span class="songMetaItem">' + t("tempo") + ': ' + song.tempo + '</span>';
+    html += '<span class="songMetaItem">' + t("timeSignature") + ': ' + song.timeSignature + '</span>';
+    html += '<span class="songMetaItem">' + t("keyLabel") + ': ' + song.key + '</span>';
+    html += '</div>';
+
+    if (song.chords) {
+        html += '<div class="songChords"><b>' + t("chordsLabel") + ':</b> ' + song.chords + '</div>';
+    }
+
+    if (song.instruments) {
+        var instKeys = Object.keys(song.instruments);
+        html += '<div class="songInstrumentTabs">';
+        for (var ik = 0; ik < instKeys.length; ik++) {
+            var instKey = instKeys[ik];
+            html += '<button class="songInstTab' + (ik === 0 ? ' active' : '') + '" onclick="switchSongTab(this, \'' + instKey + '\')" data-inst="' + instKey + '">';
+            html += getInstrumentIcon(instKey) + ' ' + getInstrumentName(instKey);
+            html += '</button>';
+        }
+        html += '</div>';
+
+        for (var ik2 = 0; ik2 < instKeys.length; ik2++) {
+            var iKey = instKeys[ik2];
+            var inst = song.instruments[iKey];
+            html += '<div class="songInstContent' + (ik2 === 0 ? ' active' : '') + '" data-inst="' + iKey + '">';
+            if (inst.info) {
+                html += '<p class="songInstInfo">' + inst.info + '</p>';
+            }
+            if (inst.sections) {
+                for (var si = 0; si < inst.sections.length; si++) {
+                    var sec = inst.sections[si];
+                    html += '<div class="songTabSection">';
+                    html += '<h4>' + sec.name + '</h4>';
+                    html += '<pre class="songTabPre">' + escapeHtml(sec.tab) + '</pre>';
+                    html += '</div>';
+                }
+            }
+            html += '</div>';
+        }
+    }
+
+    if (song.relatedLessons && song.relatedLessons.length > 0) {
+        html += '<div class="songRelatedLessons">';
+        html += '<h3>' + t("relatedLessonsLabel") + '</h3>';
+        for (var rl = 0; rl < song.relatedLessons.length; rl++) {
+            var rel = song.relatedLessons[rl];
+            var courseName = getCourseName(rel.courseKey);
+            var lessonTitle = "";
+            if (allCourses[rel.courseKey]) {
+                var lessons = allCourses[rel.courseKey].lessons;
+                for (var li = 0; li < lessons.length; li++) {
+                    if (lessons[li].id === rel.lessonId) {
+                        var translated = getTranslatedLesson(rel.courseKey, lessons[li].id);
+                        lessonTitle = translated ? translated.title : lessons[li].title;
+                        break;
+                    }
+                }
+            }
+            html += '<div class="songRelatedItem" onclick="goToLessonFromSong(\'' + rel.courseKey + '\', ' + rel.lessonId + ')">';
+            html += '<span class="songRelatedCourse">' + courseName + '</span>';
+            html += '<span class="songRelatedTitle">' + lessonTitle + '</span>';
+            if (rel.note) html += '<span class="songRelatedNote">' + rel.note + '</span>';
+            html += '<span class="songRelatedGo">' + t("goToLesson") + ' &rarr;</span>';
+            html += '</div>';
+        }
+        html += '</div>';
+    }
+
+    contentEl.innerHTML = html;
+    document.querySelector(".mainContent").scrollTop = 0;
+}
+
+function escapeHtml(str) {
+    return str.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+}
+
+function switchSongTab(btn, instKey) {
+    var tabs = document.querySelectorAll(".songInstTab");
+    for (var i = 0; i < tabs.length; i++) tabs[i].classList.remove("active");
+    btn.classList.add("active");
+
+    var contents = document.querySelectorAll(".songInstContent");
+    for (var j = 0; j < contents.length; j++) {
+        if (contents[j].getAttribute("data-inst") === instKey) {
+            contents[j].classList.add("active");
+        } else {
+            contents[j].classList.remove("active");
+        }
+    }
+}
+
+function goToLessonFromSong(courseKey, lessonId) {
+    songAnalysisMode = false;
+    currentSongId = null;
+    currentCourseKey = courseKey;
+    currentLessonId = lessonId;
+    renderNavbar();
+    renderSidebar();
+    loadLesson(lessonId);
+}
+
+function showSongRequestForm() {
+    currentSongId = null;
+    var titleEl = document.getElementById("lessonTitle");
+    var contentEl = document.getElementById("lessonContent");
+    var detailBtn = document.getElementById("detailButton");
+    var detailContent = document.getElementById("detailedContent");
+    var quizContainer = document.getElementById("quizContainer");
+    var nextBtn = document.getElementById("nextButton");
+
+    titleEl.innerText = t("songRequestTitle");
+    detailBtn.style.display = "none";
+    detailContent.style.display = "none";
+    quizContainer.style.display = "none";
+    nextBtn.style.display = "none";
+
+    var html = '<div class="songRequestForm">';
+    html += '<div class="songReqField"><label>' + t("songName") + '</label><input type="text" id="reqSongName" placeholder="' + t("songName") + '..."></div>';
+    html += '<div class="songReqField"><label>' + t("artistName") + '</label><input type="text" id="reqArtistName" placeholder="' + t("artistName") + '..."></div>';
+    html += '<div class="songReqField"><label>' + t("songComment") + '</label><textarea id="reqComment" rows="3" placeholder="' + t("songComment") + '..."></textarea></div>';
+    html += '<button class="songReqSubmitBtn" onclick="submitSongRequest()">' + t("sendRequest") + '</button>';
+    html += '<p id="reqMessage" class="songReqMessage"></p>';
+    html += '</div>';
+
+    if (songRequests.length > 0) {
+        html += '<div class="songPendingRequests">';
+        html += '<h3>' + t("pendingRequests") + '</h3>';
+        for (var i = songRequests.length - 1; i >= 0; i--) {
+            var req = songRequests[i];
+            html += '<div class="songPendingItem">';
+            html += '<b>' + escapeHtml(req.song) + '</b> - ' + escapeHtml(req.artist);
+            if (req.comment) html += '<br><small>' + escapeHtml(req.comment) + '</small>';
+            html += '</div>';
+        }
+        html += '</div>';
+    }
+
+    contentEl.innerHTML = html;
+    renderSongSidebar();
+    document.querySelector(".mainContent").scrollTop = 0;
+}
+
+function submitSongRequest() {
+    var songName = document.getElementById("reqSongName").value.trim();
+    var artistName = document.getElementById("reqArtistName").value.trim();
+    var comment = document.getElementById("reqComment").value.trim();
+
+    if (!songName || !artistName) return;
+
+    songRequests.push({ song: songName, artist: artistName, comment: comment, date: new Date().toISOString() });
+    saveSongRequests();
+
+    document.getElementById("reqSongName").value = "";
+    document.getElementById("reqArtistName").value = "";
+    document.getElementById("reqComment").value = "";
+    document.getElementById("reqMessage").textContent = t("requestSent");
+    document.getElementById("reqMessage").style.color = "green";
+
+    setTimeout(function() { showSongRequestForm(); }, 1500);
+}
+
+// ====== END SONG ANALYSIS ======
 
 function openSearch() {
     document.getElementById("searchOverlay").style.display = "flex";
