@@ -1761,6 +1761,239 @@ var SONG_DATABASE = [
                 ]
             }
         }
+    },
+
+    {
+        id: 21,
+        title: "Enjoy the Silence",
+        artist: "Depeche Mode",
+        year: 1990,
+        genre: "pop",
+        difficulty: "intermediate",
+        tempo: "113 BPM",
+        timeSignature: "4/4",
+        key: "Eb major",
+        chords: "Eb - Cm - Gm - Bb  (Capo 3: C - Am - Em - G)",
+        relatedLessons: [
+            { courseKey: "piano", lessonId: 9, note: "Temel akorlar (synth voicing)" },
+            { courseKey: "piano", lessonId: 14, note: "Arpej calimi (synth riff)" },
+            { courseKey: "piano", lessonId: 15, note: "Eslik kaliplari" },
+            { courseKey: "keyboard", lessonId: 1, note: "Synth temelleri" },
+            { courseKey: "guitar", lessonId: 21, note: "Fingerpicking / arpej" },
+            { courseKey: "guitar", lessonId: 6, note: "Am, Em acik akorlari (capo ile)" },
+            { courseKey: "guitar", lessonId: 7, note: "C ve G akorlari (capo ile)" },
+            { courseKey: "tone_effects", lessonId: 6, note: "Chorus efekti (gitar)" },
+            { courseKey: "tone_effects", lessonId: 5, note: "Delay efekti" },
+            { courseKey: "drums", lessonId: 19, note: "Elektronik bateri" },
+            { courseKey: "rhythm", lessonId: 22, note: "Elektronik muzik ritmi" },
+            { courseKey: "music_theory", lessonId: 18, note: "Major dizi" },
+            { courseKey: "music_theory", lessonId: 31, note: "Akor yapilari" },
+            { courseKey: "vocals", lessonId: 8, note: "Pitch kontrolu" },
+            { courseKey: "vocals", lessonId: 15, note: "Farkli turlerde vokal (pop)" }
+        ],
+        instruments: {
+            piano: {
+                info: "Synthesizer | Ikonik Synth Riff + Pad Akorlar",
+                sections: [
+                    {
+                        name: "Intro Synth Melodisi (Ikonik Riff)",
+                        tab: [
+                            "  Bu riff sarki boyunca tekrarlar:",
+                            "",
+                            "  |  Eb          |  Cm          |",
+                            "  |  Eb5-Bb4-G4  |  C5-G4-Eb4  |",
+                            "",
+                            "  |  Gm          |  Bb          |",
+                            "  |  G4-D4-Bb3   |  Bb4-F4-D4  |",
+                            "",
+                            "  Ritim: Sekizlik notalarda yukari arpej",
+                            "  Ses: Bright sawtooth synth veya brass pad"
+                        ].join("\n")
+                    },
+                    {
+                        name: "Verse Pad Akorlari",
+                        tab: [
+                            "  Eb                     Cm",
+                            "  Sol:  Eb2-Bb2          C3-G3",
+                            "  Sag:  Eb4-G4-Bb4       C4-Eb4-G4",
+                            "",
+                            "  Gm                     Bb",
+                            "  Sol:  G2-D3            Bb2-F3",
+                            "  Sag:  G4-Bb4-D5        Bb4-D5-F5",
+                            "",
+                            "  Ses: Yumusak string pad / warm synth",
+                            "  Uzun sureli, her akor 2 olcu"
+                        ].join("\n")
+                    },
+                    {
+                        name: "Chorus Synth Bas + Arpej",
+                        tab: [
+                            "  Bas synth (sol el veya ayri kanal):",
+                            "  Eb2 - Eb2 - Eb2 - Eb2 | C3 - C3 - C3 - C3",
+                            "  G2 - G2 - G2 - G2     | Bb2 - Bb2 - Bb2 - Bb2",
+                            "",
+                            "  Sekizlik nota pattern, staccato hissi",
+                            "  Sag el: Ayni arpej riff devam eder"
+                        ].join("\n")
+                    }
+                ]
+            },
+            guitar: {
+                info: "Capo 3 | Clean Ton + Chorus + Delay",
+                sections: [
+                    {
+                        name: "Arpej Paterni (Capo 3. Perde)",
+                        tab: [
+                            "  Capo 3  (C seklinde calinir, Eb olarak duyulur)",
+                            "",
+                            "  C                          Am",
+                            "e|----0-----------0--------0-----------0------|",
+                            "B|------1---1-------1--------1---1-------1----|",
+                            "G|--------0---0------0--------2---2-------2---|",
+                            "D|--2-----------2--------2-----------2--------|",
+                            "A|--3-----------------------0-----------------|",
+                            "E|---------------------------------------------|",
+                            "",
+                            "  Em                         G",
+                            "e|----0-----------0--------3-----------3------|",
+                            "B|------0---0-------0--------0---0-------0----|",
+                            "G|--------0---0------0--------0---0-------0---|",
+                            "D|--2-----------2--------0-----------0--------|",
+                            "A|-----------------------------------------------|",
+                            "E|--0-----------------------3-----------------|"
+                        ].join("\n")
+                    },
+                    {
+                        name: "Chorus Strumming (Capo 3)",
+                        tab: [
+                            "  C              Am             Em             G",
+                            "e|--0--0--0--0----0--0--0--0----0--0--0--0----3--3--3--3--|",
+                            "B|--1--1--1--1----1--1--1--1----0--0--0--0----0--0--0--0--|",
+                            "G|--0--0--0--0----2--2--2--2----0--0--0--0----0--0--0--0--|",
+                            "D|--2--2--2--2----2--2--2--2----2--2--2--2----0--0--0--0--|",
+                            "A|--3--3--3--3----0--0--0--0----2--2--2--2----2--2--2--2--|",
+                            "E|-------------------------------0--0--0--0----3--3--3--3--|",
+                            "",
+                            "  Strumming: D  D  U  D  U",
+                            "  Chorus'ta daha guclu, open strumming"
+                        ].join("\n")
+                    },
+                    {
+                        name: "Caposuz Versiyon (Barre Akorlar)",
+                        tab: [
+                            "  Eb             Cm             Gm             Bb",
+                            "e|--6--6--6--6----3--3--3--3----3--3--3--3----1--1--1--1--|",
+                            "B|--8--8--8--8----4--4--4--4----3--3--3--3----3--3--3--3--|",
+                            "G|--8--8--8--8----5--5--5--5----3--3--3--3----3--3--3--3--|",
+                            "D|--8--8--8--8----5--5--5--5----5--5--5--5----3--3--3--3--|",
+                            "A|--6--6--6--6----3--3--3--3----5--5--5--5----1--1--1--1--|",
+                            "E|-------------------------------3--3--3--3----1-----------|",
+                            "",
+                            "  Barre akor versiyonu (Capo olmadan)"
+                        ].join("\n")
+                    }
+                ]
+            },
+            bass: {
+                info: "Synth Bas (veya Bas Gitar Uyarlamasi)",
+                sections: [
+                    {
+                        name: "Ana Bas Hatti",
+                        tab: [
+                            "  Eb             Cm             Gm             Bb",
+                            "G|-----------------------------------------------------|",
+                            "D|--1---1---1-----3---3---3-----5---5---5---3---3---3---|",
+                            "A|--1---1---1-----3---3---3-----5---5---5---1---1---1---|",
+                            "E|-----------------------------------------------------|",
+                            "",
+                            "  Sekizlik nota, staccato hissiyat",
+                            "  Orijinalde synth bas kullanilir"
+                        ].join("\n")
+                    },
+                    {
+                        name: "Chorus (Daha Aktif)",
+                        tab: [
+                            "  Eb                           Cm",
+                            "G|-------------------------------------------------|",
+                            "D|--1---1---1---1---1---1---3---3---3---3---3---3---|",
+                            "A|--1---1---1---1---1---1---3---3---3---3---3---3---|",
+                            "E|-------------------------------------------------|",
+                            "",
+                            "  Gm                           Bb",
+                            "G|-------------------------------------------------|",
+                            "D|--5---5---5---5---5---5---3---3---3---3---3---3---|",
+                            "A|--5---5---5---5---5---5---1---1---1---1---1---1---|",
+                            "E|-------------------------------------------------|"
+                        ].join("\n")
+                    }
+                ]
+            },
+            drums: {
+                info: "Drum Machine | Elektronik Beat",
+                sections: [
+                    {
+                        name: "Intro Beat (Minimal)",
+                        tab: [
+                            "HH|----x---x---x---|",
+                            "SN|----------------|",
+                            "BD|x-------x-------|",
+                            "",
+                            "  Sade, elektronik, acik hi-hat vurgulu"
+                        ].join("\n")
+                    },
+                    {
+                        name: "Verse / Chorus Beat",
+                        tab: [
+                            "HH|x-x-x-x-x-x-x-x|",
+                            "CP|----x-------x---|",
+                            "BD|x-------x-x-----|",
+                            "",
+                            "  CP = Clap (El Cirpma / Elektronik Clap)",
+                            "  Snare yerine clap kullanilir",
+                            "  Sade ama groove'lu elektronik pattern"
+                        ].join("\n")
+                    },
+                    {
+                        name: "Build-Up (Pre-Chorus)",
+                        tab: [
+                            "HH|x-x-x-x-x-x-x-x|",
+                            "CP|----x-------x---|",
+                            "BD|x-x-x-x-x-x-x-x|",
+                            "",
+                            "  Kick drum yogunlasir, enerji artar"
+                        ].join("\n")
+                    }
+                ]
+            },
+            vocals: {
+                info: "Bariton | Dave Gahan Stili | Bb2 - Bb4 Aralik",
+                sections: [
+                    {
+                        name: "Verse Melodisi",
+                        tab: [
+                            "  \"Words like violence, break the silence\"",
+                            "  Notalar: Bb3 - Bb3 - Ab3 - G3 - F3 - Eb3 - Eb3 - F3",
+                            "",
+                            "  Alcak ve karanlik tonlama",
+                            "  Neredeyse konusma tonunda baslar"
+                        ].join("\n")
+                    },
+                    {
+                        name: "Chorus Melodisi",
+                        tab: [
+                            "  \"All I ever wanted, all I ever needed\"",
+                            "  Notalar: Eb4 - Eb4 - D4 - Eb4 - F4 - Eb4 - D4 - C4",
+                            "",
+                            "  \"Is here, in my arms\"",
+                            "  Notalar: Bb3 - G3 - Eb4 - D4",
+                            "",
+                            "  Chorus'ta ses yukselir, daha duygusal",
+                            "  Hafif vibrato ile bitir"
+                        ].join("\n")
+                    }
+                ]
+            }
+        }
     }
 ];
 
