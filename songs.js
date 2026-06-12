@@ -1764,9 +1764,3 @@ var SONG_DATABASE = [
     }
 ];
 
-var songRequests = [];
-try { songRequests = JSON.parse(localStorage.getItem("songRequests") || "[]"); } catch(e) {}
-
-function saveSongRequests() {
-    try { localStorage.setItem("songRequests", JSON.stringify(songRequests)); } catch(e) {}
-}

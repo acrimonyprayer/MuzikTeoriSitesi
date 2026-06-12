@@ -2659,50 +2659,23 @@ function showSongRequestForm() {
     quizContainer.style.display = "none";
     nextBtn.style.display = "none";
 
-    var html = '<div class="songRequestForm">';
-    html += '<div class="songReqField"><label>' + t("songName") + '</label><input type="text" id="reqSongName" placeholder="' + t("songName") + '..."></div>';
-    html += '<div class="songReqField"><label>' + t("artistName") + '</label><input type="text" id="reqArtistName" placeholder="' + t("artistName") + '..."></div>';
-    html += '<div class="songReqField"><label>' + t("songComment") + '</label><textarea id="reqComment" rows="3" placeholder="' + t("songComment") + '..."></textarea></div>';
-    html += '<button class="songReqSubmitBtn" onclick="submitSongRequest()">' + t("sendRequest") + '</button>';
-    html += '<p id="reqMessage" class="songReqMessage"></p>';
-    html += '</div>';
-
-    if (songRequests.length > 0) {
-        html += '<div class="songPendingRequests">';
-        html += '<h3>' + t("pendingRequests") + '</h3>';
-        for (var i = songRequests.length - 1; i >= 0; i--) {
-            var req = songRequests[i];
-            html += '<div class="songPendingItem">';
-            html += '<b>' + escapeHtml(req.song) + '</b> - ' + escapeHtml(req.artist);
-            if (req.comment) html += '<br><small>' + escapeHtml(req.comment) + '</small>';
-            html += '</div>';
-        }
-        html += '</div>';
-    }
+    var html = '<form class="songRequestForm" id="songRequestForm" action="https://formsubmit.co/hamzaelmaci777@gmail.com" method="POST">';
+    html += '<input type="hidden" name="_subject" value="Sarki Istegi - Muzik Akademisi">';
+    html += '<input type="hidden" name="_captcha" value="false">';
+    html += '<input type="hidden" name="_template" value="table">';
+    html += '<input type="hidden" name="_next" value="' + window.location.href + '">';
+    html += '<input type="text" name="_honey" style="display:none">';
+    html += '<div class="songReqField"><label>' + t("songName") + '</label><input type="text" name="Sarki" id="reqSongName" placeholder="' + t("songName") + '..." required></div>';
+    html += '<div class="songReqField"><label>' + t("artistName") + '</label><input type="text" name="Sanatci" id="reqArtistName" placeholder="' + t("artistName") + '..." required></div>';
+    html += '<div class="songReqField"><label>' + t("songComment") + '</label><textarea name="Not" id="reqComment" rows="3" placeholder="' + t("songComment") + '..."></textarea></div>';
+    html += '<button type="submit" class="songReqSubmitBtn">' + t("sendRequest") + '</button>';
+    html += '</form>';
 
     contentEl.innerHTML = html;
     renderSongSidebar();
     document.querySelector(".mainContent").scrollTop = 0;
 }
 
-function submitSongRequest() {
-    var songName = document.getElementById("reqSongName").value.trim();
-    var artistName = document.getElementById("reqArtistName").value.trim();
-    var comment = document.getElementById("reqComment").value.trim();
-
-    if (!songName || !artistName) return;
-
-    songRequests.push({ song: songName, artist: artistName, comment: comment, date: new Date().toISOString() });
-    saveSongRequests();
-
-    document.getElementById("reqSongName").value = "";
-    document.getElementById("reqArtistName").value = "";
-    document.getElementById("reqComment").value = "";
-    document.getElementById("reqMessage").textContent = t("requestSent");
-    document.getElementById("reqMessage").style.color = "green";
-
-    setTimeout(function() { showSongRequestForm(); }, 1500);
-}
 
 // ====== END SONG ANALYSIS ======
 
